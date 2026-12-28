@@ -103,3 +103,18 @@ succeeded. Branch protection is configured separately by maintainers. Fork PRs
 need no secrets. Pages staging/deployment is conditional on pushes to `main` and
 is outside the PR gate. [Release preparation](RELEASING.md) is a separate manual,
 maintainer-controlled workflow; passing checks authorizes neither merge nor release.
+
+## Staging candidates
+
+On pushes to `dev` or manual runs on that branch, the release candidate
+workflow verifies the build and runs the browser tests. It uploads
+`candidate-<commit>-<run_id>-<run_attempt>` for 14 days with read-only
+repository access. It does not publish or deploy.
+
+The site root serves the verified React 19 showcase, matching Pages.
+Run `node --test scripts/candidate.test.mjs` to check the packaging rules
+locally with GNU tar, GNU find and jq. Before staging, compare the repository,
+dev SHA and run identifiers in `candidate.json` against the independent
+Actions run and verify the SHA-256 of `candidate.tar.gz`. The staging label
+identifies the intended gate. A reviewer still needs to verify that build
+in staging before promotion.
